@@ -1,73 +1,54 @@
-"use client";
+'use client'
 
-import {
-  ArrowCircleUpIcon,
-  ArrowCircleDownIcon,
-  CurrencyDollarIcon,
-  XIcon,
-} from "@phosphor-icons/react";
-import axios from "axios";
-import { useEffect, useState } from "react";
+import { useContext, useState } from "react";
+import Link from "next/link";
+import { CurrencyDollarIcon, EnvelopeSimpleIcon, EyeIcon, EyeSlashIcon, LockKeyIcon } from "@phosphor-icons/react";
+import { redirect } from "next/navigation";
+import { ThemeContext } from "@/context/theme";
+import { Switch } from 'antd';
 
-export default function Home() {
-  const [open, setOpen] = useState(true);
+export default function Login() {
+  const [showPassword, setShowPassword] = useState(false);
 
-  const [title, setTitle] = useState("");
-  const [value, setValue] = useState("");
-  const [category, setCategory] = useState("");
-  const [type, setType] = useState("deposit");
+  const onChange = checked => {
+  console.log(`switch to ${checked}`);
+};
 
-  const [transactions, setTransactions] = useState([
-    { title: "Freelance de website", value: 5000, category: "Trabalho", type: "deposit", date: "2024-06-01" },
-  ]);
+  const {theme , toggleTheme} = useContext(ThemeContext);
 
-  function handleCloseModal() {
-    setOpen(false);
-  }
-
-  function handleOpenModal() {
-    setOpen(true);
-  }
-
-  function handleSubmit(e) {
-    e.preventDefault();
-
-    const newTransaction = {
-      title,
-      value,
-      category,
-      type,
-      date: "27/03/2026"
-    };
-
-    setTransactions([...transactions, newTransaction]);
-  }
-
-  async function getTransactions() {
-    const transactions = await axios.get("http://localhost:3001/transactions")
-
-    setTransactions(transactions.data);
-  }
-
+  console.log(theme);
   
-  useEffect(() => {
-    getTransactions();
-  }, [])
 
-  function submit() {
-    axios.post("http://localhost:3001/transactions", {
-      title,
-      value,
-      category,
-      type: "entry",
-      date: "10/04/2026"
+  const [email, setEmail] = useState("");
+  const  [password , setPassword] = useState("");
+
+  function handleUpdateEmail (event) {
+    console.log(event.target.value);
+    setEmail(event.target.value);
+  }
+  function handleUpdatePassword(event) {
+    setPassword(event.target.value);
+  }
+
+  async function handleSubmit (event) {
+    event.preventDefault();
+
+    if(email === "" || password === "") {
+        alert("Preencha os campos")
+        return
+    }
+
+    await instance({
+        url: 'users' ,
+        method: 'GET'
     })
+    return
 
-    setOpen(false)
+    redirect('/dashboard')
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={"min-h-screen transition-all duration-300 " + (theme == "dark" ? "bg-black" : "bg-background")}>
       {/* Header */}
       <header className="bg-purple">
         <div className="max-w-280 mx-auto pt-8 px-4 pb-48 flex items-center justify-between">
@@ -75,160 +56,67 @@ export default function Home() {
             <div className="w-10 h-10 rounded-full bg-purple-light flex items-center justify-center text-white font-bold text-xl">
               <CurrencyDollarIcon size={24} />
             </div>
-            <span className="text-white text-2xl font-semibold">Digital Money</span>
+            <span className="text-white text-2xl font-semibold">
+              Digital Money
+            </span>
           </div>
-
-          <button
-            onClick={handleOpenModal}
-            className="bg-purple-light text-white border-none py-3 px-8 rounded cursor-pointer font-medium text-base hover:brightness-90 transition-all"
-          >
-            Nova transação
-          </button>
+          <Switch defaultChecked onChange={toggleTheme} />
         </div>
       </header>
 
-      {/* Summary Cards */}
-      <main className="max-w-280 mx-auto px-4 -mt-16">
-        <div className="grid grid-cols-3 gap-8 mb-16">
-          {/* Entradas */}
-          <div className="bg-shape p-6 rounded shadow-[0_0_30px_rgba(0,0,0,0.4)]">
-            <header className="flex items-center justify-between">
-              <p className="text-text-title text-base">Entradas</p>
-              <ArrowCircleUpIcon size={32} className="text-green" />
-            </header>
-            <strong className="block mt-4 text-3xl font-medium text-text-title">
-              R$ 0,00
-            </strong>
+      <main className="w-full h-full flex justify-center items-center">
+        <form onSubmit={handleSubmit} className="w-96 bg-white -mt-40 drop-shadow-2xl rounded p-8 space-y-6">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold text-text-title">Acesse sua conta</h1>
+            <p className="text-text-body">Gerencie suas finanças com o Digital Money.</p>
           </div>
 
-          {/* Saídas */}
-          <div className="bg-shape p-6 rounded shadow-[0_0_30px_rgba(0,0,0,0.4)]">
-            <header className="flex items-center justify-between">
-              <p className="text-text-title text-base">Saídas</p>
-              <ArrowCircleDownIcon size={32} className="text-red" />
-            </header>
-            <strong className="block mt-4 text-3xl font-medium text-text-title">
-              R$ 0,00
-            </strong>
-          </div>
-
-          {/* Total */}
-          <div className="bg-green p-6 rounded text-white shadow-[0_0_30px_rgba(0,0,0,0.4)]">
-            <header className="flex items-center justify-between">
-              <p className="text-base">Total</p>
-              <CurrencyDollarIcon size={32} />
-            </header>
-            <strong className="block mt-4 text-3xl font-medium">
-              R$ 0,00
-            </strong>
-          </div>
-        </div>
-
-        {/* Transactions Table */}
-        <table className="w-full" style={{ borderSpacing: "0 0.5rem", borderCollapse: "separate" }}>
-          <thead>
-            <tr>
-              <th className="text-text-body font-normal py-4 px-8 text-left leading-6">
-                Titulo
-              </th>
-              <th className="text-text-body font-normal py-4 px-8 text-left leading-6">
-                Valor
-              </th>
-              <th className="text-text-body font-normal py-4 px-8 text-left leading-6">
-                Categoria
-              </th>
-              <th className="text-text-body font-normal py-4 px-8 text-left leading-6">
-                Data
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* As linhas da tabela serão renderizadas aqui */}
-            {transactions.map((transaction, index) => (
-              <tr key={index}>
-                <td>{transaction.title}</td>
-                <td>{transaction.value}</td>
-                <td>{transaction.category}</td>
-                <td>{transaction.date}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </main>
-
-      {/* Modal */}
-      <div
-        onClick={handleCloseModal}
-        className={"fixed inset-0 bg-overlay items-center justify-center z-50 " + (open ? "flex" : "hidden")}
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="bg-background p-12 rounded w-full max-w-lg relative"
-        >
-          <button
-            onClick={handleCloseModal}
-            className="absolute top-6 right-6 bg-transparent border-none text-2xl cursor-pointer text-text-body hover:text-text-title transition-colors"
-          >
-            <XIcon size={24} />
-          </button>
-
-          <h2 className="text-text-title text-2xl mb-8 font-semibold">
-            Cadastrar transação
-          </h2>
-
-          <form onSubmit={handleSubmit}>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Titulo"
-              className="w-full py-4 px-6 rounded border border-input-border bg-input-bg text-base mb-4 outline-none placeholder:text-text-body"
-            />
-
-            <input
-              type="number"
-              placeholder="Valor"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              className="w-full py-4 px-6 rounded border border-input-border bg-input-bg text-base mb-4 outline-none placeholder:text-text-body"
-            />
-
-            <div className="grid grid-cols-2 gap-2 mb-4">
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2 py-4 rounded border border-input-border text-base cursor-pointer text-text-title transition-colors bg-input-bg"
-              >
-                <ArrowCircleUpIcon size={20} className="text-green" />
-                Entrada
-              </button>
-
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2 py-4 rounded border border-input-border text-base cursor-pointer text-text-title transition-colors bg-input-bg"
-              >
-                <ArrowCircleDownIcon size={20} className="text-red" />
-                Saída
-              </button>
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 bg-input-bg outline-input-border outline rounded p-4">
+              <EnvelopeSimpleIcon size={24} color="#969CB3" />
+              <input onChange={(event) => handleUpdateEmail(event)} className="w-full outline-0" type="email" placeholder="E-mail" id="email" />
             </div>
 
-            <input
-              type="text"
-              placeholder="Categoria"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full py-4 px-6 rounded border border-input-border bg-input-bg text-base mb-6 outline-none placeholder:text-text-body"
-            />
+            <div>
+              <div className="flex items-center gap-3 bg-input-bg outline-input-border outline rounded p-4">
+                <LockKeyIcon color="#969CB3" size={24} />
+                <input onChange={(event) => handleUpdatePassword(event)}
+                  className="w-full outline-0"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Senha" id="password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-text-body cursor-pointer"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  {showPassword ? <EyeSlashIcon size={24} /> : <EyeIcon size={24} />}
+                </button>
+              </div>
+              <div className="flex justify-end mt-2">
+                <Link href="/forgot-password" className="text-text-body text-sm hover:underline">
+                  Esqueceu a senha?
+                </Link>
+              </div>
+            </div>
+          </div>
 
-            <button
-              onClick={submit}
-              type="submit"
-              className="w-full py-5 bg-green text-white border-none rounded text-base font-semibold cursor-pointer hover:brightness-90 transition-all"
-            >
-              Cadastrar
-            </button>
-          </form>
-        </div>
-      </div>
+          <button
+            type="submit"
+            className="w-full bg-green hover:bg-green-light transition-colors text-white font-semibold rounded py-4 cursor-pointer"
+          >
+            Entrar
+          </button>
+
+          <p className="text-center text-text-body text-sm">
+            Ainda não tem conta?{" "}
+            <Link href="/signup" className="text-purple font-bold hover:underline">
+              Cadastre-se
+            </Link>
+          </p>
+        </form>
+      </main>
     </div>
   );
 }
