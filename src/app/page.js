@@ -6,7 +6,7 @@ import { CurrencyDollarIcon, EnvelopeSimpleIcon, EyeIcon, EyeSlashIcon, LockKeyI
 import { useRouter } from "next/navigation";
 import { ThemeContext } from "@/context/theme";
 import { Switch } from 'antd';
-import instance from "@/lib/api";
+import { seedUsersIfEmpty, getUsers } from "@/lib/storage";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -32,24 +32,16 @@ export default function Login() {
         return
     }
 
-    try {
-      const { data } = await instance.get('users');
-      console.log('users from API:', data);
+    seedUsersIfEmpty();
+    const users = getUsers();
+    const user = users.find((u) => u.email === email && u.password === password);
 
-      const user = Array.isArray(data)
-        ? data.find((u) => u.email === email && String(u.password) === password)
-        : null;
-
-      if (!user) {
-        alert("E-mail ou senha inválidos");
-        return;
-      }
-
-      router.push('/dashboard');
-    } catch (err) {
-      console.error(err);
-      alert("Erro ao conectar ao servidor. O json-server está rodando em http://localhost:3001?");
+    if (!user) {
+      alert("E-mail ou senha inválidos");
+      return;
     }
+
+    router.push('/dashboard');
   }
 
   return (
@@ -119,6 +111,10 @@ export default function Login() {
             <Link href="/signup" className="text-purple font-bold hover:underline">
               Cadastre-se
             </Link>
+          </p>
+
+          <p className="text-center text-text-body text-xs">
+            Demo: teste@teste.com / 123
           </p>
         </form>
       </main>

@@ -1,14 +1,13 @@
 "use client";
 
-import instance from "@/lib/api";
 import {
   ArrowCircleUpIcon,
   ArrowCircleDownIcon,
   CurrencyDollarIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import axios from "axios";
 import { useEffect, useState } from "react";
+import { getTransactions as listTransactions, addTransaction } from "@/lib/storage";
 
 export default function Home() {
   const [open, setOpen] = useState(false);
@@ -18,9 +17,7 @@ export default function Home() {
   const [category, setCategory] = useState("");
   const [type, setType] = useState("deposit");
 
-  const [transactions, setTransactions] = useState([
-    { title: "Freelance de website", value: 5000, category: "Trabalho", type: "deposit", date: "2024-06-01" },
-  ]);
+  const [transactions, setTransactions] = useState([]);
 
   function handleCloseModal() {
     setOpen(false);
@@ -33,30 +30,17 @@ export default function Home() {
   function handleSubmit(e) {
     e.preventDefault();
 
-    const newTransaction = {
-      title,
-      value,
-      category,
-      type,
-      date: "27/03/2026"
-    };
+    addTransaction({ title, value, category, type });
 
-    setTransactions([...transactions, newTransaction]);
+    setTitle("");
+    setValue("");
+    setCategory("");
+    setType("deposit");
+    setOpen(false);
   }
 
-  async function getTransactions() {
-    const transactions = await instance({
-      url: 'transactions',
-      method: 'get'
-    })
-
-    setTransactions(transactions.data);
-  }
-
-  //useEffect(() => {}, [])
-  
   useEffect(() => {
-    getTransactions();
+    setTransactions(listTransactions());
   }, [open])
 
   const summary = transactions.reduce(
@@ -72,22 +56,6 @@ export default function Home() {
 
   const formatBRL = (n) =>
     n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-  function submit() {
-    instance({
-      url: 'transactions',
-      method: 'post',
-      data: {
-        title,
-        value,
-        category,
-        type,
-        date: "10/04/2026",
-      },
-    })
-
-    setOpen(false)
-  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -245,7 +213,6 @@ export default function Home() {
             />
 
             <button
-              onClick={submit}
               type="submit"
               className="w-full py-5 bg-green text-white border-none rounded text-base font-semibold cursor-pointer hover:brightness-90 transition-all"
             >
