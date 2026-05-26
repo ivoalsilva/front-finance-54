@@ -3,27 +3,21 @@
 import { useContext, useState } from "react";
 import Link from "next/link";
 import { CurrencyDollarIcon, EnvelopeSimpleIcon, EyeIcon, EyeSlashIcon, LockKeyIcon } from "@phosphor-icons/react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ThemeContext } from "@/context/theme";
 import { Switch } from 'antd';
+import instance from "@/lib/api";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-
-  const onChange = checked => {
-  console.log(`switch to ${checked}`);
-};
+  const router = useRouter();
 
   const {theme , toggleTheme} = useContext(ThemeContext);
-
-  console.log(theme);
-  
 
   const [email, setEmail] = useState("");
   const  [password , setPassword] = useState("");
 
   function handleUpdateEmail (event) {
-    console.log(event.target.value);
     setEmail(event.target.value);
   }
   function handleUpdatePassword(event) {
@@ -38,13 +32,24 @@ export default function Login() {
         return
     }
 
-    await instance({
-        url: 'users' ,
-        method: 'GET'
-    })
-    return
+    try {
+      const { data } = await instance.get('users');
+      console.log('users from API:', data);
 
-    redirect('/dashboard')
+      const user = Array.isArray(data)
+        ? data.find((u) => u.email === email && String(u.password) === password)
+        : null;
+
+      if (!user) {
+        alert("E-mail ou senha inválidos");
+        return;
+      }
+
+      router.push('/dashboard');
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao conectar ao servidor. O json-server está rodando em http://localhost:3001?");
+    }
   }
 
   return (

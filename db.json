@@ -1,25 +1,44 @@
 {
   "transactions": [
     {
-      "title": "Salario",
-      "value": "229000",
-      "category": "Finança",
-      "type": "entry",
+      "title": "projeto barbearia",
+      "value": "15000",
+      "category": "freelance",
+      "type": "deposit",
       "date": "10/04/2026",
-      "id": "FgB5Rp9h7Os"
+      "id": "tVqvZUUsCuE"
     },
     {
-      "title": "dsfkjdsfk",
-      "value": "2121",
-      "category": "dsadsada",
-      "type": "entry",
+      "title": "landpage",
+      "value": "1000",
+      "category": "freelance",
+      "type": "deposit",
       "date": "10/04/2026",
-      "id": "rUdy2jW5Muw"
+      "id": "ooZjNA_7pf4"
+    },
+    {
+      "title": "internet",
+      "value": "140",
+      "category": "gasto  mensal fixo",
+      "type": "withdraw",
+      "date": "10/04/2026",
+      "id": "rXlBcLqaXs8"
+    },
+    {
+      "title": "site ecommerce",
+      "value": "20000",
+      "category": "freelance",
+      "type": "deposit",
+      "date": "10/04/2026",
+      "id": "iejIgnB0OEw"
     }
   ],
   "users": [
-    {"email": "gabriel@email.com", "password":"123456" , "id": 1
-  }
-  ] ,
+    {
+      "email": "gabriel@email.com",
+      "password": "123456",
+      "id": "1"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

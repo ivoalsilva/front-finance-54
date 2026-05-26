@@ -59,22 +59,34 @@ export default function Home() {
     getTransactions();
   }, [open])
 
-  function submit() {
-  instance({
-    url: 'transactions',
-    method: 'post',
-    data: {
-      title,
-      value,
-      category,
-      type: "entry",
-      date: "10/04/2026",
+  const summary = transactions.reduce(
+    (acc, t) => {
+      const v = Number(t.value) || 0;
+      if (t.type === "deposit") acc.deposits += v;
+      else acc.withdraws += v;
+      acc.total = acc.deposits - acc.withdraws;
+      return acc;
     },
-  })
+    { deposits: 0, withdraws: 0, total: 0 }
+  );
 
-  setOpen(false)
-}
+  const formatBRL = (n) =>
+    n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+  function submit() {
+    instance({
+      url: 'transactions',
+      method: 'post',
+      data: {
+        title,
+        value,
+        category,
+        type,
+        date: "10/04/2026",
+      },
+    })
+
+    setOpen(false)
   }
 
   return (
@@ -108,7 +120,7 @@ export default function Home() {
               <ArrowCircleUpIcon size={32} className="text-green" />
             </header>
             <strong className="block mt-4 text-3xl font-medium text-text-title">
-              R$ 0,00
+              {formatBRL(summary.deposits)}
             </strong>
           </div>
 
@@ -119,7 +131,7 @@ export default function Home() {
               <ArrowCircleDownIcon size={32} className="text-red" />
             </header>
             <strong className="block mt-4 text-3xl font-medium text-text-title">
-              R$ 0,00
+              {formatBRL(summary.withdraws)}
             </strong>
           </div>
 
@@ -130,7 +142,7 @@ export default function Home() {
               <CurrencyDollarIcon size={32} />
             </header>
             <strong className="block mt-4 text-3xl font-medium">
-              R$ 0,00
+              {formatBRL(summary.total)}
             </strong>
           </div>
         </div>
@@ -207,7 +219,8 @@ export default function Home() {
             <div className="grid grid-cols-2 gap-2 mb-4">
               <button
                 type="button"
-                className="flex items-center justify-center gap-2 py-4 rounded border border-input-border text-base cursor-pointer text-text-title transition-colors bg-input-bg"
+                onClick={() => setType("deposit")}
+                className={"flex items-center justify-center gap-2 py-4 rounded border border-input-border text-base cursor-pointer text-text-title transition-colors " + (type === "deposit" ? "bg-green/20" : "bg-input-bg")}
               >
                 <ArrowCircleUpIcon size={20} className="text-green" />
                 Entrada
@@ -215,7 +228,8 @@ export default function Home() {
 
               <button
                 type="button"
-                className="flex items-center justify-center gap-2 py-4 rounded border border-input-border text-base cursor-pointer text-text-title transition-colors bg-input-bg"
+                onClick={() => setType("withdraw")}
+                className={"flex items-center justify-center gap-2 py-4 rounded border border-input-border text-base cursor-pointer text-text-title transition-colors " + (type === "withdraw" ? "bg-red/20" : "bg-input-bg")}
               >
                 <ArrowCircleDownIcon size={20} className="text-red" />
                 Saída
@@ -242,4 +256,4 @@ export default function Home() {
       </div>
     </div>
   );
-
+}
